@@ -1,0 +1,4 @@
+cloudflared.exe
+*.exe
+__pycache__/
+.DS_Store

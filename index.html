@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CaduControl — Sistema de control de caducidad y gestión de rebajas para cadena de suministros retail">
+  <title>CaduControl — Gestión de Caducidad Retail</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ── ALERT BANNER ── -->
+<div class="alert-banner" id="alert-banner">
+  <span id="alert-banner-text"></span>
+  <button class="banner-x" onclick="closeBanner()">✕ Cerrar</button>
+</div>
+
+<!-- ── TOAST CONTAINER ── -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ── OVERLAY ── -->
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+
+<!-- ══════════════════════════════════════ APP LAYOUT ══ -->
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">📦</div>
+      <div>
+        <div class="brand-name">CaduControl</div>
+        <div class="brand-sub">Retail Supply Chain</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item" id="nav-dashboard" onclick="navigateTo('dashboard')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" id="nav-productos" onclick="navigateTo('productos')">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">Productos</span>
+        <span class="nav-badge" id="badge-productos"></span>
+      </button>
+      <button class="nav-item" id="nav-alertas" onclick="navigateTo('alertas')">
+        <span class="nav-icon">🔔</span>
+        <span class="nav-label">Alertas</span>
+        <span class="nav-badge red" id="badge-alertas"></span>
+      </button>
+      <button class="nav-item" id="nav-rebajas" onclick="navigateTo('rebajas')">
+        <span class="nav-icon">🏷️</span>
+        <span class="nav-label">Rebajas</span>
+        <span class="nav-badge amber" id="badge-rebajas"></span>
+      </button>
+      <button class="nav-item" id="nav-perdidas" onclick="navigateTo('perdidas')">
+        <span class="nav-icon">📉</span>
+        <span class="nav-label">Pérdidas</span>
+        <span class="nav-badge red" id="badge-perdidas"></span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span>🕐</span>
+      <span>Actualizado a las <strong id="last-update">—</strong></span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- HEADER -->
+    <header class="main-header">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="header-title">
+        <h1 id="page-title">Dashboard</h1>
+        <p id="page-subtitle">Resumen general del sistema</p>
+      </div>
+      <div class="header-actions">
+        <div class="alert-pill pulse" onclick="navigateTo('alertas')" title="Ver alertas críticas">
+          🚨 <span id="header-alert-count">0</span> alertas
+        </div>
+        <button class="btn btn-primary" onclick="openModal('registro')">+ Registrar</button>
+      </div>
+    </header>
+
+    <!-- SECTIONS -->
+    <section id="section-dashboard" class="section"></section>
+    <section id="section-productos" class="section"></section>
+    <section id="section-alertas"   class="section"></section>
+    <section id="section-rebajas"   class="section"></section>
+    <section id="section-perdidas"  class="section"></section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════ MODALS ══ -->
+
+<!-- MODAL: REGISTRO DE PRODUCTO -->
+<div class="modal" id="modal-registro">
+  <div class="modal-hd">
+    <h2>📦 Registrar Producto</h2>
+    <button class="modal-x" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-bd">
+    <form id="form-registro" onsubmit="registrarProducto(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="reg-nombre">Nombre del Producto *</label>
+          <input id="reg-nombre" type="text" placeholder="Ej: Yogurt Natural x500g" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-codigo">Código / PLU *</label>
+          <input id="reg-codigo" type="text" placeholder="Ej: 7750123000001" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-categoria">Categoría *</label>
+          <select id="reg-categoria" required>
+            <option value="">Seleccionar...</option>
+            <option>Lácteos</option>
+            <option>Carnes y Embutidos</option>
+            <option>Panadería y Repostería</option>
+            <option>Frutas y Verduras</option>
+            <option>Congelados</option>
+            <option>Bebidas</option>
+            <option>Deli / Charcutería</option>
+            <option>Conservas</option>
+            <option>Otros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reg-departamento">Departamento *</label>
+          <select id="reg-departamento" required>
+            <option value="">Seleccionar...</option>
+            <option>Frescos</option>
+            <option>Congelados</option>
+            <option>Abarrotes</option>
+            <option>Panadería</option>
+            <option>Deli</option>
+            <option>Bebidas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reg-vencimiento">Fecha de Vencimiento *</label>
+          <input id="reg-vencimiento" type="date" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-cantidad">Cantidad (unidades) *</label>
+          <input id="reg-cantidad" type="number" min="1" placeholder="Ej: 24" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-precio">Precio Original ($) *</label>
+          <input id="reg-precio" type="number" min="0.01" step="0.01" placeholder="Ej: 2.50" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-por">Registrado por *</label>
+          <input id="reg-por" type="text" placeholder="Tu nombre" required>
+        </div>
+        <div class="form-group form-full">
+          <label for="reg-obs">Observaciones</label>
+          <textarea id="reg-obs" placeholder="Notas sobre el producto..."></textarea>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">✅ Registrar Producto</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: SOLICITAR REBAJA -->
+<div class="modal" id="modal-rebaja">
+  <div class="modal-hd">
+    <h2>🏷️ Solicitar Rebaja</h2>
+    <button class="modal-x" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-bd">
+    <div class="prod-info" id="rebaja-prod-info"></div>
+    <form id="form-rebaja" onsubmit="solicitarRebaja(event)">
+      <input type="hidden" id="rebaja-prod-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="rebaja-pct">% de Descuento Propuesto *</label>
+          <div class="input-sfx">
+            <input id="rebaja-pct" type="number" min="5" max="90" placeholder="Ej: 30" required oninput="calcularPrecio()">
+            <span class="sfx-label">%</span>
+          </div>
+          <div class="form-hint" id="rebaja-precio-preview">Precio rebajado: —</div>
+        </div>
+        <div class="form-group">
+          <label for="rebaja-por">Solicitado por *</label>
+          <input id="rebaja-por" type="text" placeholder="Tu nombre" required>
+        </div>
+        <div class="form-group form-full">
+          <label for="rebaja-motivo">Motivo de la solicitud *</label>
+          <textarea id="rebaja-motivo" placeholder="Ej: Producto con 5 días para vencer, sin rotación en góndola..." required></textarea>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-warning">📨 Enviar Solicitud</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: DECISIÓN REBAJA -->
+<div class="modal" id="modal-decision">
+  <div class="modal-hd">
+    <h2>⚖️ Decisión — Dpto. Pérdidas</h2>
+    <button class="modal-x" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-bd">
+    <div class="prod-info" id="decision-prod-info"></div>
+    <form id="form-decision" onsubmit="procesarDecision(event)">
+      <input type="hidden" id="decision-prod-id">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label for="decision-por">Nombre del responsable *</label>
+          <input id="decision-por" type="text" placeholder="Jefe de Dpto. de Pérdidas" required>
+        </div>
+        <div class="form-group form-full">
+          <label>Decisión *</label>
+          <div class="decision-opts">
+            <label class="dec-opt ap">
+              <input type="radio" name="decision" value="aprobada">
+              <span>✅ Aprobar Rebaja</span>
+            </label>
+            <label class="dec-opt rj">
+              <input type="radio" name="decision" value="rechazada">
+              <span>❌ Rechazar Rebaja</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group form-full" id="motivo-rechazo-group" style="display:none">
+          <label for="decision-motivo-rechazo">Motivo del rechazo *</label>
+          <textarea id="decision-motivo-rechazo" placeholder="Ej: No aplica rebaja en este período para esta categoría..."></textarea>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Confirmar Decisión</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: DETALLE PRODUCTO -->
+<div class="modal lg" id="modal-detalle">
+  <div class="modal-hd">
+    <h2>📋 Detalle del Producto</h2>
+    <button class="modal-x" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-bd" id="modal-detalle-body"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
